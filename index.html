@@ -6,97 +6,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f1c2b">
+<meta name="theme-color" content="#F3ECDD">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lamplight">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Lamplight</title>
 <style>
+  /* The look is a window: the sky outside it at the top of every screen, and everything you read set on the sill below. */
+  @font-face { font-family: 'Lexend'; font-weight: 100 900; font-display: swap; src: url(lexend.woff2) format('woff2'); }
   :root {
-    --night: #0f1c2b; --dusk: #1b2f45; --paper: #f4eedd; --mist: #a9bccd; --lamp: #f1b84b; --rule: rgba(169,188,205,.22);
-    --k: min(calc((100vw - 24px - 18px - 28px) / 13), 44px); --r: min(46px, calc((100vw - 24px - 36px) / 7));
+    color-scheme: light;
+    --sill: #F3ECDD; --ledge: #DCCFB6; --ink: #1E2A2B; --muted: #5B5646; --paper: #FFFDF6; --lamp: #FFD36B; --pane: #3F5599;
+    --k: min(calc((100vw - 24px - 18px - 28px) / 13), 40px); --r: min(46px, calc((100vw - 24px - 36px) / 7));
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--night); color: var(--paper); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
-  main { max-width: 600px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
-  h1 { font: 400 30px/1.15 Georgia, "Times New Roman", serif; margin: 18px 0 4px; }
-  h2 { font: 400 21px/1.2 Georgia, "Times New Roman", serif; margin: 30px 0 4px; }
-  p { margin: 8px 0; }
-  .mist { color: var(--mist); }
-  .lamp { color: var(--lamp); }
-  a { color: var(--lamp); }
-  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  body { margin: 0; background: var(--sill); color: var(--ink); font: 17px/1.5 'Lexend', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 600px; margin: 0 auto; padding: env(safe-area-inset-top) 20px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -.5px; margin: 0; }
+  h2 { font-size: 20px; font-weight: 600; line-height: 1.25; margin: 28px 0 4px; }
+  p { margin: 10px 0; }
+  .mist { color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .lamp { font-weight: 600; }
+  .lamp:not(:empty) { border-left: 4px solid var(--lamp); padding-left: 10px; }
+  a { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--ring, var(--ink)); outline-offset: 2px; }
 
-  /* The mark: one game tile on top of another. */
-  .mark { display: flex; align-items: center; gap: 10px; font: 400 19px/1 Georgia, serif; color: var(--mist); }
-  .mark i { position: relative; width: 26px; height: 26px; border-radius: 5px; background: var(--paper); color: var(--night); font: 700 17px/26px Georgia, serif; text-align: center; font-style: normal; box-shadow: 5px -5px 0 -1px var(--lamp); }
-  .back { background: none; border: 0; color: var(--mist); font: inherit; padding: 10px 10px 10px 0; cursor: pointer; }
+  /* The window, and the ledge under it. Its top band of sky is as tall as the words on it need; the land keeps its own height. */
+  .top { margin: 0 -20px; }
+  .win { position: relative; overflow: hidden; margin: 12px 12px 0; border-radius: 6px; padding-bottom: 114px; }
+  .win.slim { padding-bottom: 40px; }
+  .sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .sky svg { overflow: visible; }
+  .over { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 118px; padding: 16px 18px 14px; }
+  .over .brand { font-size: 15px; font-weight: 500; line-height: 1.25; }
+  .over h1 { font-size: 32px; line-height: 1.1; overflow-wrap: anywhere; }
+  .over p { margin: 0; font-size: 16px; line-height: 1.3; }
+  .over.clear .brand, .over.clear h1 { padding-right: 56px; }
+  .back { position: relative; display: block; min-height: 56px; padding: 16px; background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; font-weight: 500; line-height: 1.4; cursor: pointer; }
+  .back:focus-visible { outline-offset: -5px; }
+  .ledge { height: 10px; background: var(--ledge); }
+  .top > h1 { margin: 16px 20px 4px; }
 
-  /* Home: a list of doors, not a wall of cards. */
-  .doors { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
-  .doors li { border-bottom: 1px solid var(--rule); }
-  .door { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; width: 100%; padding: 16px 2px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .door b { font: 400 21px/1.25 Georgia, "Times New Roman", serif; }
-  .door span { grid-column: 1; color: var(--mist); font-size: 15px; line-height: 1.4; }
-  .door em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 600; font-size: 15px; color: var(--mist); white-space: nowrap; }
-  .door.lit em { color: var(--night); background: var(--lamp); border-radius: 999px; padding: 4px 11px; }
-  .door:active { background: rgba(255,255,255,.04); }
+  /* Home: one row for each thing you can do. */
+  .doors { list-style: none; margin: 0 -20px; padding: 0; }
+  .doors li { border-bottom: 2px solid var(--ledge); }
+  .note + .doors { border-top: 2px solid var(--ledge); }
+  .door { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 12px; width: 100%; padding: 16px 20px; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .door:focus-visible { outline-offset: -3px; }
+  .door b { font-size: 21px; font-weight: 600; line-height: 1.25; }
+  .door span { grid-column: 1; color: var(--muted); font-size: 15px; line-height: 1.4; }
+  .door em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 600; font-size: 15px; color: var(--muted); white-space: nowrap; }
+  .door.lit em { color: var(--ink); background: var(--lamp); border-radius: 18px; padding: 7px 12px; }
+  .door:active { background: rgba(30,42,43,.05); }
   .door.still { cursor: default; } .door.still:active { background: none; }
-  .door.still em { font-weight: 400; }
-  .shot { max-width: 100%; max-height: 300px; border-radius: 10px; display: block; margin: 12px 0; }
+  .shot { max-width: 100%; max-height: 300px; border-radius: 8px; display: block; margin: 12px 0; }
   .pair { display: flex; gap: 8px; }
+  .pair .button { padding: 10px 14px; }
 
-  button, a.button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 13px 17px; background: var(--dusk); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
-  button.main, a.button.main { background: var(--lamp); color: var(--night); }
+  button, a.button { font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; border: 2px solid var(--ink); border-radius: 8px; padding: 11px 15px; background: var(--ink); color: var(--sill); cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+  button.main, a.button.main { background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
+  button.line, a.button.line { background: none; color: var(--ink); }
   button:disabled { opacity: .4; cursor: default; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .note { background: var(--dusk); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
-  .warn { border: 2px solid var(--lamp); }
-  label { display: block; margin: 16px 0 6px; font-weight: 600; }
-  input[type=text], input[type=url], textarea { width: 100%; font: inherit; color: var(--paper); background: rgba(255,255,255,.06); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
-  textarea { min-height: 170px; resize: vertical; }
-  input::placeholder, textarea::placeholder { color: rgba(169,188,205,.6); }
-  .count { font-size: 14px; color: var(--mist); text-align: right; margin: 4px 0 0; }
-  code { background: rgba(255,255,255,.08); padding: 2px 5px; border-radius: 4px; word-break: break-all; font-size: 15px; }
-  .foot { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 26px; }
-  .foot button { background: none; padding: 8px 0; color: var(--mist); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  .row > .main { flex: 1 1 auto; }
+  .row > .main:only-child { font-size: 18px; padding: 14px 10px; }
+  .note { background: var(--paper); border: 2px solid var(--ledge); border-radius: 8px; padding: 12px 14px; margin: 14px 0; }
+  .warn { border-color: var(--lamp); }
+  label { display: block; margin: 16px 0 6px; font-size: 16px; font-weight: 600; }
+  input[type=text], input[type=url], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ledge); border-radius: 8px; padding: 13px 14px; -webkit-appearance: none; appearance: none; }
+  textarea { min-height: 170px; resize: vertical; display: block; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  .count { font-size: 14px; color: var(--muted); text-align: right; margin: 4px 0 0; }
+  code { font-family: inherit; background: rgba(30,42,43,.07); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; font-size: 15px; }
   ol.steps { padding-left: 22px; } ol.steps li { margin: 8px 0; }
-  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
-  .pick button[aria-pressed=true] { background: var(--paper); color: var(--night); }
+  details { margin-top: 18px; } summary { cursor: pointer; padding: 6px 0; }
+  .pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+  .pick button { padding: 11px 8px; background: none; color: var(--ink); }
+  .pick button[aria-pressed=true] { background: var(--ink); color: var(--sill); }
 
-  /* A puzzle as it will look on his TV: rows of blank tiles. */
-  .blanks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0; min-height: 34px; }
-  .blanks div { display: flex; gap: 3px; }
-  .blanks i { width: 22px; height: 30px; border-radius: 4px; background: var(--paper); color: var(--night); font: 700 17px/30px Georgia, serif; text-align: center; font-style: normal; }
+  /* The foot of the home screen: a few plain links, and the lamp, lit. */
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 26px; }
+  .foot div { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .foot button { background: none; border: 0; border-radius: 4px; padding: 8px 0; color: var(--ink); font-size: 15px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  .foot svg { flex: none; display: block; }
+  main:has(> .foot) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  main:has(> .foot) > .foot { margin-top: auto; }
+
+  /* A puzzle as it will look on his TV: rows of blank tiles in his window. */
+  .blanks { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 12px; margin: 10px 0 14px; min-height: 54px; padding: 14px; background: var(--pane); border-radius: 6px; }
+  .blanks div { display: flex; flex-wrap: wrap; gap: 6px 3px; }
+  .blanks i { width: 20px; height: 26px; border: 2px solid var(--sill); border-radius: 2px; background: rgba(243, 236, 221, 0.22); color: var(--sill); font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; font-style: normal; }
   .clue { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; margin: 8px 0; }
-  .clue input:first-child { text-transform: uppercase; font-family: Georgia, serif; letter-spacing: .06em; }
+  .clue input:first-child { text-transform: uppercase; letter-spacing: .06em; }
   @media (max-width: 420px) { .clue { grid-template-columns: 1fr; gap: 4px; margin: 12px 0; } }
 
   /* Kinwords. */
-  .scores { display: flex; gap: 18px; font-weight: 600; flex-wrap: wrap; }
-  .scores b { color: var(--lamp); font-size: 1.25em; }
-  .turn { font-weight: 600; color: var(--lamp); }
-  .grid { display: grid; grid-template-columns: 18px repeat(13, var(--k)); grid-auto-rows: var(--k); gap: 2px; margin: 12px -4px; touch-action: manipulation; }
+  .scores { display: flex; align-items: baseline; gap: 4px 18px; font-weight: 600; flex-wrap: wrap; margin-top: 12px; }
+  .scores b { font-size: 1.25em; }
+  .turn { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 18px repeat(13, var(--k)); grid-auto-rows: var(--k); gap: 2px; margin: 12px -8px; touch-action: manipulation; }
   .grid > :nth-child(-n + 14) { height: 18px; }
-  .label { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--mist); }
+  .label { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); }
   .sq, .tile { display: flex; align-items: center; justify-content: center; border-radius: 4px; position: relative; user-select: none; -webkit-user-select: none; }
-  .sq { background: rgba(255,255,255,.07); font-size: 9px; font-weight: 700; color: rgba(255,255,255,.75); }
-  .sq[data-b=d] { background: #2d5f86; } .sq[data-b=t] { background: #1d7a6a; } .sq[data-b=D] { background: #94602a; } .sq[data-b=T] { background: #983f52; } .sq[data-b="*"] { background: rgba(255,255,255,.16); font-size: 14px; }
-  .tile { background: var(--paper); color: var(--night); font: 600 calc(var(--k) * .62)/1 Georgia, serif; }
-  .tile sub { position: absolute; right: 2px; bottom: 1px; font: 700 calc(var(--k) * .24)/1 system-ui, sans-serif; }
-  .tile.last { box-shadow: 0 0 0 2px var(--lamp); }
-  .tile.mine { background: var(--lamp); }
-  .rack { display: flex; gap: 6px; min-height: 52px; }
-  .rack .tile { width: var(--r); height: var(--r); font-size: calc(var(--r) * .6); cursor: pointer; }
+  .sq { background: rgba(30,42,43,.07); font-size: 9px; font-weight: 700; color: #fff; }
+  .sq[data-b=d] { background: #2d5f86; } .sq[data-b=t] { background: #1d7a6a; } .sq[data-b=D] { background: #94602a; } .sq[data-b=T] { background: #983f52; } .sq[data-b="*"] { background: rgba(30,42,43,.16); color: var(--ink); font-size: 14px; }
+  .tile { background: var(--paper); color: var(--ink); border: 1px solid var(--ledge); font-size: calc(var(--k) * .6); font-weight: 600; line-height: 1; }
+  .tile sub { position: absolute; right: 2px; bottom: 1px; font-size: calc(var(--k) * .24); font-weight: 700; line-height: 1; }
+  .tile.last { border: 2px solid var(--ink); }
+  .tile.mine { background: var(--lamp); border-color: var(--lamp); }
+  .rack { display: flex; justify-content: center; gap: 6px; min-height: 52px; margin: 0 -8px; }
+  .rack .tile { width: var(--r); height: var(--r); font-size: calc(var(--r) * .58); cursor: pointer; }
   .rack .tile sub { font-size: 11px; }
-  .rack .tile.picked { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  .rack .tile.picked { outline: 3px solid var(--ink); outline-offset: 2px; }
   .rack .tile.used { opacity: .25; }
-  @media (prefers-reduced-motion: no-preference) { .door, button { transition: background-color .12s; } }
+  @media (prefers-reduced-motion: no-preference) { .door, button, a.button { transition: background-color .12s; } }
 </style>
 </head>
 <body>
@@ -126,6 +154,7 @@
   // as data, checked field by field, and written to the page as text.
   const ADDRESS = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,}$/;
   const NUMBER = /^\+?[0-9][0-9() .-]{5,22}$/;
+  const ZONE = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){1,2}$/;
   const name = (value) => (typeof value === 'string' ? value.replace(/[^\p{L}\p{N} .'’-]/gu, '').trim().slice(0, 40) : '');
 
   function decode(fragment) {
@@ -138,7 +167,9 @@
   function asInvitation(p) {
     if (!p || p.lamplight !== 1 || typeof p.to !== 'string' || !ADDRESS.test(p.to)) return null;
     const ft = typeof p.ft === 'string' && (ADDRESS.test(p.ft) || NUMBER.test(p.ft)) ? p.ft : '';
-    return { to: p.to, me: name(p.me), him: name(p.him), ft };
+    // His time zone, if the TV sent it: only ever handed to the phone's own clock, never written to the page.
+    const tz = typeof p.tz === 'string' && p.tz.length <= 40 && ZONE.test(p.tz) ? p.tz : '';
+    return { to: p.to, me: name(p.me), him: name(p.him), ft, tz };
   }
   function asGame(p) {
     const ok = p && p.v === 1 && /^[a-z0-9]{6,20}$/.test(p.id) && /^[a-f0-9]{16,64}$/.test(p.k) && Number.isInteger(p.n)
@@ -152,7 +183,7 @@
       last: typeof p.last === 'string' ? p.last.replace(/[^\p{L}\p{N} .,'’:-]/gu, '').slice(0, 120) : '', hi: Array.isArray(p.hi) ? p.hi.filter(Number.isInteger).slice(0, 13) : [], val, to: p.to || '' };
   }
 
-  let config = recall('lamplight.config', null);           // { to, me, him, ft } from this person's own link
+  let config = recall('lamplight.config', null);           // { to, me, him, ft, tz } from this person's own link
   let games = recall('lamplight.games', {});               // id -> { g: the game as last seen, at, sent: the move number a move was sent for }
   let offered = null;                                // a link that names a different TV address, waiting for a yes
   const saveGames = () => {
@@ -181,7 +212,7 @@
       if (!have || game.n >= have.g.n) games[game.id] = { g: game, at: Date.now(), sent: have && have.sent === game.n ? have.sent : null };
       saveGames();
       // Someone who only ever opens game links still gets the rest of the app, pointed at the mailbox their game came from.
-      if (!config && game.to) { config = { to: game.to, me: '', him: '', ft: '' }; keep('lamplight.config', config); }
+      if (!config && game.to) { config = { to: game.to, me: '', him: '', ft: '', tz: '' }; keep('lamplight.config', config); }
       return ['game', game.id];
     }
     return null;
@@ -197,9 +228,99 @@
   /** Once a link has been read and kept, take it out of the address bar. */
   function tidyAddress() { if (keeps) try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
-  const header = (title, canGoBack = true) => el('div', {},
-    canGoBack ? el('button', { className: 'back', onclick: back }, '‹ Back') : el('div', { className: 'mark' }, el('i', {}, 'L'), 'Lamplight'),
-    el('h1', {}, title));
+  // ---- the window ---------------------------------------------------------------------------------
+  // Every screen has a window at its top. The sky in it is drawn flat: bands of colour, a sun or a moon, hills, a house
+  // and a tree. It shows the time of day at his house when the set-up link said where that is, and this phone's own
+  // time of day when it did not. Nothing from a link is drawn here: his time zone only ever goes to the phone's clock.
+  const svg = (tag, attrs = {}, ...kids) => {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+    n.append(...kids);
+    return n;
+  };
+  const INK = '#1E2A2B', SILL = '#F3ECDD', LAMP = '#FFD36B', MOON = '#F4EBD0', GREEN = ['#A8CFA0', '#6BAA75', '#3E7C59'];
+  // bands: the sky from the top down. hills: far, middle, near. text: the colour of words on the top band. ring: the
+  // focus outline that shows against it. low: a sun on the horizon, as [colour, how far across, how far up, radius].
+  // high: a sun in the top right corner. stars: each [in from the right, down from the top, radius].
+  const SKIES = {
+    dawn: { bands: ['#6E86C4', '#C9A2C9', '#F6B79A', '#FCE4B6'], hills: ['#8FA5B8', '#5E8A7E', '#2E5D52'], text: '#FFF7E3', ring: INK, low: ['#FFE9B0', '24%', 54, 30] },
+    morning: { bands: ['#A9D4EE', '#CFE7F3', '#FBE7BE', '#FFF3D6'], hills: GREEN, text: INK, ring: INK, low: ['#FFD98A', '20%', 68, 30] },
+    day: { bands: ['#8FC1E6', '#B9D9EE', '#DDEBDD'], hills: GREEN, text: INK, ring: INK, high: '#FFE7A0' },
+    late: { bands: ['#3F5599', '#8E6FA3', '#E8876A', '#F7C873'], hills: ['#6C7AA6', '#3E5F63', '#1F3F3C'], text: '#FFF7E3', ring: LAMP, low: ['#FFF1C2', '26%', 56, 32], lit: true },
+    evening: { bands: ['#2A3570', '#5B4A86', '#A8587A'], hills: ['#2C3566', '#1B2748', '#0F1730'], text: SILL, ring: LAMP, stars: [[30, 24, 1.6], [84, 46, 1.3], [20, 70, 1.3], [58, 84, 1.5]], lit: true, dark: true },
+    night: { bands: ['#111838', '#1C2452', '#2C3470'], hills: ['#161C45', '#0D1230', '#070A1C'], text: SILL, ring: LAMP, moon: true, stars: [[96, 22, 1.5], [14, 80, 1.3], [80, 84, 1.5], [10, 16, 1.2]], lit: true, dark: true },
+  };
+
+  /** The hour at his house, or null when the set-up carried no time zone or this phone does not know the one it carried. */
+  function hisHour() {
+    const zone = config && config.tz;
+    if (!zone || typeof zone !== 'string') return null;
+    try {
+      const part = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).find((p) => p.type === 'hour');
+      const hour = part ? Number(part.value) : NaN;
+      return Number.isInteger(hour) && hour >= 0 && hour <= 24 ? hour % 24 : null;
+    } catch { return null; }
+  }
+  /** Which sky to show now, and the line under the greeting that goes with it. */
+  function sky() {
+    const there = hisHour();
+    const hour = there == null ? new Date().getHours() : there;
+    const state = hour < 5 ? 'night' : hour < 7 ? 'dawn' : hour < 11 ? 'morning' : hour < 16 ? 'day' : hour < 18 ? 'late' : hour < 21 ? 'evening' : 'night';
+    const part = { dawn: 'early morning', morning: 'morning', day: hour < 13 ? 'the middle of the day' : 'afternoon', late: 'late afternoon', evening: 'evening', night: 'night' }[state];
+    return { state, line: there == null ? `Your side of ${his()} TV.` : `It is ${part} at ${called() ? his() : 'his house'}.` };
+  }
+  /** The picture in the window and the colours that go with it. The top band of sky is whatever height the window has to spare
+      above the land, so the words on it never cross into the next band; the land is measured up from the bottom edge. */
+  function scene(state, slim) {
+    const look = SKIES[state];
+    const deep = slim ? 40 : 114;
+    const tops = look.bands.length === 4 ? (slim ? [0, 12, 22] : [0, 22, 40]) : (slim ? [0, 12] : [0, 22]);
+    const hill = (d, fill) => svg('svg', { y: -deep, width: '100%', height: deep, viewBox: `0 0 366 ${deep}`, preserveAspectRatio: 'none' }, svg('path', { d, fill }));
+    const land = svg('svg', { y: '100%', overflow: 'visible' });
+    tops.forEach((top, i) => land.append(svg('rect', { y: top - deep, width: '100%', height: deep - top, fill: look.bands[i + 1] })));
+    if (slim) land.append(hill('M0 28 C 60 16, 130 24, 190 28 S 300 16, 366 26 L366 40 L0 40 Z', look.hills[1]));
+    else {
+      const wall = look.dark ? '#070A1C' : '#17302F', pane = look.lit ? LAMP : SILL;
+      if (look.low) land.append(svg('circle', { cx: look.low[1], cy: -look.low[2], r: look.low[3], fill: look.low[0] }));
+      land.append(
+        hill('M0 62 C 50 42, 100 46, 150 58 S 250 38, 300 54 S 350 48, 366 56 L366 114 L0 114 Z', look.hills[0]),
+        hill('M0 82 C 70 64, 130 76, 190 82 S 300 64, 366 80 L366 114 L0 114 Z', look.hills[1]),
+        svg('svg', { x: '71.6%', overflow: 'visible' },
+          svg('rect', { y: -62, width: 34, height: 22, fill: wall }), svg('path', { d: 'M-5 -60 L17 -78 L39 -60 Z', fill: wall }),
+          svg('rect', { x: 7, y: -55, width: 8, height: 9, fill: pane }), svg('rect', { x: 20, y: -55, width: 8, height: 9, fill: pane }),
+          svg('rect', { x: 58, y: -66, width: 4, height: 26, fill: wall }), svg('circle', { cx: 60, cy: -72, r: 13, fill: wall })),
+        hill('M0 100 C 80 86, 170 104, 240 96 S 330 88, 366 98 L366 114 L0 114 Z', look.hills[2]));
+    }
+    const high = svg('g', slim ? { transform: 'scale(.6)' } : {});          // measured in from the top right corner
+    for (const [x, y, r] of look.stars || []) high.append(svg('circle', { cx: -x, cy: y, r, fill: MOON }));
+    if (look.high) high.append(svg('circle', { cx: -42, cy: 42, r: 20, fill: look.high }));
+    if (look.moon) high.append(svg('circle', { cx: -42, cy: 42, r: 19, fill: MOON }), svg('circle', { cx: -33.5, cy: 36.5, r: 17, fill: look.bands[0] }));
+    const picture = svg('svg', { class: 'sky', 'aria-hidden': 'true', width: '100%', height: '100%' }, svg('svg', { x: '100%', overflow: 'visible' }, high), land);
+    return { picture, bands: look.bands, text: look.text, ring: look.ring, clear: Boolean(look.high || look.moon) };
+  }
+  const lamp = () => svg('svg', { 'aria-hidden': 'true', width: 58, height: 68, viewBox: '0 0 170 200' },
+    svg('path', { d: 'M40 10 L130 10 L160 98 L10 98 Z', fill: LAMP }), svg('rect', { x: 80, y: 98, width: 10, height: 72, fill: '#5A4632' }), svg('path', { d: 'M44 186 C 44 168, 126 168, 126 186 Z', fill: '#5A4632' }));
+
+  let shown = null;                                  // what the window on the page was drawn for, so it can follow the clock
+  function header(title, canGoBack = true) {
+    const now = sky();
+    const view = scene(now.state, canGoBack);
+    const line = canGoBack || !config ? '' : now.line;
+    shown = { title, canGoBack, as: now.state + line };
+    const win = el('div', { className: 'win' + (canGoBack ? ' slim' : ''), style: `background:${view.bands[0]};color:${view.text};--ring:${view.ring}` }, view.picture,
+      canGoBack ? el('button', { className: 'back', onclick: back }, '‹ Back')
+        : el('div', { className: 'over' + (view.clear ? ' clear' : '') }, el('div', { className: 'brand' }, 'Lamplight'), el('h1', {}, title), line ? el('p', {}, line) : ''));
+    return el('div', { className: 'top' }, win, el('div', { className: 'ledge' }), canGoBack ? el('h1', {}, title) : '');
+  }
+  /** If the sky has moved on since the window was drawn, draw the window again and leave the rest of the screen alone. */
+  function freshen() {
+    const old = app.querySelector('.top');
+    if (!old || !shown) return;
+    const now = sky();
+    if (shown.as !== now.state + (shown.canGoBack || !config ? '' : now.line)) old.replaceWith(header(shown.title, shown.canGoBack));
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+  setInterval(freshen, 60000);
 
   // ---- sending: every message leaves from the person's own mail app -------------------------------
   function copyButton(label, text) {
@@ -246,15 +367,16 @@
       const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
       const place = config.ft.replace(/[^A-Za-z0-9@.+_-]/g, '');
       list.append(el('li', {}, el('div', { className: 'door still' }, el('b', {}, `Call ${Him()}`), el('span', {}, apple ? 'FaceTime rings on his TV, and he answers by voice.' : `FaceTime needs an Apple device. His address is ${config.ft}.`),
-        apple ? el('em', { className: 'pair' }, el('a', { className: 'button main', href: `facetime://${place}` }, 'Video'), el('a', { className: 'button', href: `facetime-audio://${place}` }, 'Voice')) : '')));
+        apple ? el('em', { className: 'pair' }, el('a', { className: 'button', href: `facetime://${place}` }, 'Video'), el('a', { className: 'button line', href: `facetime-audio://${place}` }, 'Voice')) : '')));
     }
     list.append(door(`Make ${Him()} a puzzle`, 'A hidden phrase or a crossword of your own, for him to solve by voice.', () => go('puzzle')));
     app.replaceChildren(
       header(config.me ? `Hello, ${config.me}.` : 'Hello.', false),
-      el('p', { className: 'mist' }, `This is your side of ${his()} TV.`),
       mine.length ? '' : el('p', { className: 'note' }, `No games yet. When ${him()} starts a word game with you, the TV sends you a link. Open it and the game appears here.`),
       list,
-      el('div', { className: 'foot' }, standalone() ? '' : el('button', { onclick: () => go('install') }, 'Put this on my home screen'), el('button', { onclick: () => go('link') }, 'Open a link from the TV'), el('button', { onclick: () => go('settings') }, 'Settings')),
+      el('div', { className: 'foot' },
+        el('div', {}, standalone() ? '' : el('button', { onclick: () => go('install') }, 'Put this on my home screen'), el('button', { onclick: () => go('link') }, 'Open a link from the TV'), el('button', { onclick: () => go('settings') }, 'Settings')),
+        lamp()),
     );
   }
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -291,7 +413,7 @@
         el('p', { className: 'mist' }, 'You are set up to send to ', el('code', {}, config.to), '. Only change it if the family member who looks after the TV has told you its address changed. If you are not sure, keep the one you have.')),
       el('div', { className: 'row' },
         el('button', { className: 'main', onclick: () => { offered = null; go('home'); } }, 'Keep the one I have'),
-        el('button', { onclick: () => { config = took; offered = null; keep('lamplight.config', config); go('home'); } }, 'Change to the new address')));
+        el('button', { className: 'line', onclick: () => { config = took; offered = null; keep('lamplight.config', config); go('home'); } }, 'Change to the new address')));
   }
 
   // ---- a note ----------------------------------------------------------------------------------------
@@ -306,7 +428,7 @@
     send.onclick = () => sendMail(box, mailbox(), config.me ? `A note from ${config.me}` : 'A note from the family', words.value.trim());
     app.replaceChildren(header(`Write to ${Him()}`),
       el('p', { className: 'mist' }, `The TV tells him a note has come and reads it aloud when he asks. Write it the way you would say it.`),
-      words, count, el('div', { className: 'row' }, send, el('button', { onclick: () => { words.value = ''; tally(); } }, 'Start again')), box);
+      words, count, el('div', { className: 'row' }, send, el('button', { className: 'line', onclick: () => { words.value = ''; tally(); } }, 'Start again')), box);
     tally();
   }
 
@@ -392,7 +514,7 @@
         el('input', { type: 'text', maxLength: 13, value: answer, placeholder: 'ANSWER', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': `Answer ${n}`, oninput: () => check() }),
         el('input', { type: 'text', maxLength: 60, value: clue, placeholder: 'Its clue', autocomplete: 'off', 'aria-label': `Clue ${n}`, oninput: () => check() })));
     };
-    const more = el('button', { onclick: () => { addRow(); check(); } }, 'Add another word');
+    const more = el('button', { className: 'line', onclick: () => { addRow(); check(); } }, 'Add another word');
     const check = () => {
       const all = [...rows.children].map((row) => ({ answer: row.children[0].value.toUpperCase().replace(/[^A-Z]/g, ''), clue: plain(row.children[1].value, 60).replace(/=/g, '-'), typed: row.children[0].value.trim() }));
       keep('lamplight.crossword', { title: title.value, rows: all.map((r) => [r.typed, r.clue]) });
@@ -449,7 +571,7 @@
   function settings() {
     const call = el('input', { type: 'text', maxLength: 30, value: called(), id: 'called', autocomplete: 'off' });
     call.oninput = () => keep('lamplight.called', name(call.value));
-    const forget = el('button', {}, 'Forget everything on this phone');
+    const forget = el('button', { className: 'line' }, 'Forget everything on this phone');
     forget.onclick = () => {
       if (!confirm('Forget your set-up and your games on this phone? You would need your link from the family again.')) return;
       try { for (const key of Object.keys(localStorage)) if (key.startsWith('lamplight.')) localStorage.removeItem(key); } catch {}
@@ -559,18 +681,18 @@
         : yourTurn ? (held.sent === game.n ? 'You have sent a move for this turn. The TV sends a new link when it has been played.' : 'It is your turn.') : `It is ${his()} turn. This is how the board stands.`;
       const playIt = el('button', { className: 'main', disabled: !yourTurn || Boolean(state.error) }, state.word ? `Send my move: ${state.word}` : 'Send my move');
       playIt.onclick = () => send(state.line);
-      const clear = el('button', { disabled: !mine().length }, 'Take my tiles back');
+      const clear = el('button', { className: 'line', disabled: !mine().length }, 'Take my tiles back');
       clear.onclick = () => { for (const t of rack) { t.at = -1; t.as = ''; } picked = -1; board(); };
-      const pass = el('button', { disabled: !yourTurn }, 'Pass');
+      const pass = el('button', { className: 'line', disabled: !yourTurn }, 'Pass');
       pass.onclick = () => { if (confirm('Pass your turn without playing?')) send('PASS'); };
-      const swap = el('button', { disabled: !yourTurn || game.bag < 7 }, 'Swap tiles');
+      const swap = el('button', { className: 'line', disabled: !yourTurn || game.bag < 7 }, 'Swap tiles');
       swap.onclick = () => {
         const which = (prompt('Which of your tiles do you want to swap? Type their letters (? for a blank).') || '').toUpperCase().replace(/[^A-Z?]/g, '');
         const left = game.r.split('');
         const all = which.split('').every((l) => { const at = left.indexOf(l); if (at === -1) return false; left.splice(at, 1); return true; });
         if (which && all) send(`SWAP ${which}`); else if (which) alert('Those are not all among your tiles.');
       };
-      const resign = el('button', { disabled: game.t === 'over' }, 'Resign');
+      const resign = el('button', { className: 'line', disabled: game.t === 'over' }, 'Resign');
       resign.onclick = () => { if (confirm('Give up this game?')) send('RESIGN'); };
       app.replaceChildren(
         header(`Word game with ${Him()}`),
