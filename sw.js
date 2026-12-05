@@ -1,6 +1,6 @@
-// Kin's service worker. It keeps a copy of the app so it opens without a signal, and nothing else: the app talks to
+// The Lamplight family app's service worker. It keeps a copy of the app so it opens without a signal, and nothing else: the app talks to
 // no server, and a game or a set-up arrives after the # of a link, which never reaches this file or the web host.
-const CACHE = 'kin-2';
+const CACHE = 'lamplight-1';
 const SHELL = ['./', 'manifest.webmanifest', 'manifest-app.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

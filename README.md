@@ -1,8 +1,9 @@
-# Kin
+# Lamplight, the family app
 
-Kin is the family's side of a voice-controlled TV made for an older relative.
-From a phone, family and friends can play a word game with him, write him
-notes, send photos, call him, and make him puzzles that he solves by voice.
+Lamplight is a voice-controlled TV made for an older relative. This is the
+family's side of it: from a phone, family and friends can play a word game
+with him, write him notes, send photos, call him, and make him puzzles that
+he solves by voice.
 
 This repository only serves the app's web page. The app talks to no server
 and keeps what it knows on your own phone. It is set up by a personal link

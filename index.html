@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Kin. Copyright (c) 2026 VCodeworks LLC. All rights reserved. No licence is granted to copy, change or reuse this page. -->
+<!-- Lamplight, the family app. Copyright (c) 2026 VCodeworks LLC. All rights reserved. No licence is granted to copy, change or reuse this page. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#0f1c2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kin">
+<meta name="apple-mobile-web-app-title" content="Lamplight">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Kin</title>
+<title>Lamplight</title>
 <style>
   :root {
     --night: #0f1c2b; --dusk: #1b2f45; --paper: #f4eedd; --mist: #a9bccd; --lamp: #f1b84b; --rule: rgba(169,188,205,.22);
@@ -100,7 +100,7 @@
 </style>
 </head>
 <body>
-<main id="app"><p class="mist">Kin needs JavaScript to run.</p></main>
+<main id="app"><p class="mist">Lamplight needs JavaScript to run.</p></main>
 <script>
 (() => {
   'use strict';
@@ -117,7 +117,7 @@
   // works for as long as the page stays open.
   const memory = {};
   let keeps = true;
-  try { localStorage.setItem('kin.test', '1'); localStorage.removeItem('kin.test'); } catch { keeps = false; }
+  try { localStorage.setItem('lamplight.test', '1'); localStorage.removeItem('lamplight.test'); } catch { keeps = false; }
   const recall = (key, fallback) => { try { const raw = keeps ? localStorage.getItem(key) : memory[key]; return raw == null ? fallback : JSON.parse(raw); } catch { return fallback; } };
   const keep = (key, value) => { const raw = JSON.stringify(value); memory[key] = raw; if (keeps) try { localStorage.setItem(key, raw); } catch { keeps = false; } };
 
@@ -136,7 +136,7 @@
     } catch { return null; }
   }
   function asInvitation(p) {
-    if (!p || p.kin !== 1 || typeof p.to !== 'string' || !ADDRESS.test(p.to)) return null;
+    if (!p || p.lamplight !== 1 || typeof p.to !== 'string' || !ADDRESS.test(p.to)) return null;
     const ft = typeof p.ft === 'string' && (ADDRESS.test(p.ft) || NUMBER.test(p.ft)) ? p.ft : '';
     return { to: p.to, me: name(p.me), him: name(p.him), ft };
   }
@@ -152,15 +152,15 @@
       last: typeof p.last === 'string' ? p.last.replace(/[^\p{L}\p{N} .,'’:-]/gu, '').slice(0, 120) : '', hi: Array.isArray(p.hi) ? p.hi.filter(Number.isInteger).slice(0, 13) : [], val, to: p.to || '' };
   }
 
-  let config = recall('kin.config', null);           // { to, me, him, ft } from this person's own link
-  let games = recall('kin.games', {});               // id -> { g: the game as last seen, at, sent: the move number a move was sent for }
+  let config = recall('lamplight.config', null);           // { to, me, him, ft } from this person's own link
+  let games = recall('lamplight.games', {});               // id -> { g: the game as last seen, at, sent: the move number a move was sent for }
   let offered = null;                                // a link that names a different TV address, waiting for a yes
   const saveGames = () => {
     const ids = Object.keys(games).sort((a, b) => games[b].at - games[a].at);
     for (const id of ids.slice(8)) delete games[id];
-    keep('kin.games', games);
+    keep('lamplight.games', games);
   };
-  const called = () => recall('kin.called', '') || (config && config.him) || '';
+  const called = () => recall('lamplight.called', '') || (config && config.him) || '';
   const Him = () => called() || 'Him';
   const him = () => called() || 'him';
   const his = () => (called() ? `${called()}’s` : 'his');
@@ -172,7 +172,7 @@
     const invitation = asInvitation(payload);
     if (invitation) {
       if (config && config.to !== invitation.to) { offered = invitation; return ['changed']; }
-      config = invitation; keep('kin.config', config);
+      config = invitation; keep('lamplight.config', config);
       return ['home'];
     }
     const game = asGame(payload);
@@ -181,7 +181,7 @@
       if (!have || game.n >= have.g.n) games[game.id] = { g: game, at: Date.now(), sent: have && have.sent === game.n ? have.sent : null };
       saveGames();
       // Someone who only ever opens game links still gets the rest of the app, pointed at the mailbox their game came from.
-      if (!config && game.to) { config = { to: game.to, me: '', him: '', ft: '' }; keep('kin.config', config); }
+      if (!config && game.to) { config = { to: game.to, me: '', him: '', ft: '' }; keep('lamplight.config', config); }
       return ['game', game.id];
     }
     return null;
@@ -198,7 +198,7 @@
   function tidyAddress() { if (keeps) try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
   const header = (title, canGoBack = true) => el('div', {},
-    canGoBack ? el('button', { className: 'back', onclick: back }, '‹ Back') : el('div', { className: 'mark' }, el('i', {}, 'K'), 'Kin'),
+    canGoBack ? el('button', { className: 'back', onclick: back }, '‹ Back') : el('div', { className: 'mark' }, el('i', {}, 'L'), 'Lamplight'),
     el('h1', {}, title));
 
   // ---- sending: every message leaves from the person's own mail app -------------------------------
@@ -291,17 +291,17 @@
         el('p', { className: 'mist' }, 'You are set up to send to ', el('code', {}, config.to), '. Only change it if the family member who looks after the TV has told you its address changed. If you are not sure, keep the one you have.')),
       el('div', { className: 'row' },
         el('button', { className: 'main', onclick: () => { offered = null; go('home'); } }, 'Keep the one I have'),
-        el('button', { onclick: () => { config = took; offered = null; keep('kin.config', config); go('home'); } }, 'Change to the new address')));
+        el('button', { onclick: () => { config = took; offered = null; keep('lamplight.config', config); go('home'); } }, 'Change to the new address')));
   }
 
   // ---- a note ----------------------------------------------------------------------------------------
   function write() {
     const words = el('textarea', { maxLength: 1200, placeholder: `Dear ${Him()}…`, 'aria-label': 'Your note' });
-    words.value = recall('kin.draft', '');
+    words.value = recall('lamplight.draft', '');
     const count = el('p', { className: 'count' });
     const box = el('div', { className: 'note', hidden: true });
     const send = el('button', { className: 'main' }, 'Open my mail app to send it');
-    const tally = () => { keep('kin.draft', words.value); count.textContent = `${words.value.length} of 1200`; send.disabled = !words.value.trim(); };
+    const tally = () => { keep('lamplight.draft', words.value); count.textContent = `${words.value.length} of 1200`; send.disabled = !words.value.trim(); };
     words.oninput = tally;
     send.onclick = () => sendMail(box, mailbox(), config.me ? `A note from ${config.me}` : 'A note from the family', words.value.trim());
     app.replaceChildren(header(`Write to ${Him()}`),
@@ -344,8 +344,8 @@
 
   // ---- a puzzle for him -------------------------------------------------------------------------------
   const plain = (text, max) => text.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-  function puzzle(kind = recall('kin.puzzleKind', 'phrase')) {
-    keep('kin.puzzleKind', kind);
+  function puzzle(kind = recall('lamplight.puzzleKind', 'phrase')) {
+    keep('lamplight.puzzleKind', kind);
     const choose = el('div', { className: 'pick' },
       el('button', { 'aria-pressed': String(kind === 'phrase'), onclick: () => { screen = ['puzzle', 'phrase']; puzzle('phrase'); } }, 'A hidden phrase'),
       el('button', { 'aria-pressed': String(kind === 'crossword'), onclick: () => { screen = ['puzzle', 'crossword']; puzzle('crossword'); } }, 'A crossword'));
@@ -356,13 +356,13 @@
     const parts = [header(`Make ${Him()} a puzzle`), el('p', { className: 'mist' }, `The TV tells him you have made him a puzzle, and he solves it by voice whenever he likes. You get a note when he has played it.`), choose];
 
     if (kind === 'phrase') {
-      const saved = recall('kin.phrase', { answer: '', hint: '' });
+      const saved = recall('lamplight.phrase', { answer: '', hint: '' });
       const answer = el('input', { type: 'text', maxLength: 50, value: saved.answer, placeholder: 'Home is where the heart is', autocomplete: 'off', id: 'answer' });
       const hint = el('input', { type: 'text', maxLength: 40, value: saved.hint, placeholder: 'What Grandma always said', autocomplete: 'off', id: 'hint' });
       const blanks = el('div', { className: 'blanks', 'aria-hidden': 'true' });
       const check = () => {
         const phrase = answer.value.toUpperCase().replace(/[^A-Z0-9 '&-]/g, '').replace(/\s+/g, ' ').trim();
-        keep('kin.phrase', { answer: answer.value, hint: hint.value });
+        keep('lamplight.phrase', { answer: answer.value, hint: hint.value });
         blanks.replaceChildren(...phrase.split(' ').filter(Boolean).map((word) => el('div', {}, ...[...word].map((ch) => el('i', {}, /[A-Z]/.test(ch) ? '' : ch)))));
         const letters = phrase.replace(/[^A-Z]/g, '').length;
         const wrong = !phrase ? ' ' : letters < 4 ? 'The phrase needs at least four letters.' : plain(hint.value, 40).length < 2 ? 'Add a hint of a few words, so he knows what kind of thing to look for.' : '';
@@ -382,7 +382,7 @@
       return;
     }
 
-    const saved = recall('kin.crossword', { title: '', rows: [] });
+    const saved = recall('lamplight.crossword', { title: '', rows: [] });
     const title = el('input', { type: 'text', maxLength: 40, value: saved.title, placeholder: 'Summers at the lake', autocomplete: 'off', id: 'title' });
     const rows = el('div', {});
     const addRow = (answer = '', clue = '') => {
@@ -395,7 +395,7 @@
     const more = el('button', { onclick: () => { addRow(); check(); } }, 'Add another word');
     const check = () => {
       const all = [...rows.children].map((row) => ({ answer: row.children[0].value.toUpperCase().replace(/[^A-Z]/g, ''), clue: plain(row.children[1].value, 60).replace(/=/g, '-'), typed: row.children[0].value.trim() }));
-      keep('kin.crossword', { title: title.value, rows: all.map((r) => [r.typed, r.clue]) });
+      keep('lamplight.crossword', { title: title.value, rows: all.map((r) => [r.typed, r.clue]) });
       const full = all.filter((r) => r.answer || r.clue);
       const good = full.filter((r, i) => r.answer.length >= 3 && r.clue.length >= 3 && full.findIndex((o) => o.answer === r.answer) === i);
       const wrong = plain(title.value, 40).length < 2 ? 'Give the crossword a title.'
@@ -432,14 +432,14 @@
   addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); installer = event; if (screen[0] === 'install') draw(); });
   function install() {
     // The home-screen copy starts from this address, so it carries this person's own set-up with it.
-    if (config) try { history.replaceState(history.state, '', `#${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ kin: 1, ...config })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`); } catch {}
+    if (config) try { history.replaceState(history.state, '', `#${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ lamplight: 1, ...config })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`); } catch {}
     const apple = iphone;
     const steps = apple
       ? ['Open this page in Safari, if you are not there already.', 'Tap the Share button: the square with an arrow pointing up.', 'Scroll down and choose “Add to Home Screen”, then “Add”.']
       : ['Open your browser’s menu: the three dots at the top.', 'Choose “Install app” or “Add to Home screen”.'];
     app.replaceChildren(header('Put this on my home screen'),
-      el('p', { className: 'mist' }, `Kin can sit on your home screen like any app, with your set-up for ${his()} TV already in it.`),
-      installer ? el('div', { className: 'row' }, el('button', { className: 'main', onclick: async () => { installer.prompt(); installer = null; } }, 'Install Kin')) : '',
+      el('p', { className: 'mist' }, `Lamplight can sit on your home screen like any app, with your set-up for ${his()} TV already in it.`),
+      installer ? el('div', { className: 'row' }, el('button', { className: 'main', onclick: async () => { installer.prompt(); installer = null; } }, 'Install Lamplight')) : '',
       el('ol', { className: 'steps' }, ...steps.map((s) => el('li', {}, s))),
       el('p', { className: 'mist' }, apple ? 'On an iPhone, a link in an email still opens in Safari. Your games work there just the same. To see one in the home-screen app, copy the link and use “Open a link from the TV”.' : ''),
       el('p', { className: 'mist' }, 'If the app opens without your set-up, open the link the family sent you once more, or paste it in.'));
@@ -448,11 +448,11 @@
   // ---- settings ---------------------------------------------------------------------------------------------
   function settings() {
     const call = el('input', { type: 'text', maxLength: 30, value: called(), id: 'called', autocomplete: 'off' });
-    call.oninput = () => keep('kin.called', name(call.value));
+    call.oninput = () => keep('lamplight.called', name(call.value));
     const forget = el('button', {}, 'Forget everything on this phone');
     forget.onclick = () => {
       if (!confirm('Forget your set-up and your games on this phone? You would need your link from the family again.')) return;
-      try { for (const key of Object.keys(localStorage)) if (key.startsWith('kin.')) localStorage.removeItem(key); } catch {}
+      try { for (const key of Object.keys(localStorage)) if (key.startsWith('lamplight.')) localStorage.removeItem(key); } catch {}
       for (const key of Object.keys(memory)) delete memory[key];
       config = null; games = {}; go('home');
     };
@@ -463,7 +463,7 @@
       el('p', { className: 'mist' }, 'To the TV’s own mailbox: ', el('code', {}, config ? config.to : 'not set up'), '. This app sends nothing by itself and talks to no server. It writes an email, and you send it from your own mail app. What it remembers stays on this phone.'),
       keeps ? '' : el('p', { className: 'note' }, 'This browser is not keeping anything between visits, so open your link from the family each time, or use a normal (not private) window.'),
       el('div', { className: 'row' }, forget),
-      el('p', { className: 'mist', style: 'margin-top:28px;font-size:14px' }, 'Kin. © 2026 VCodeworks LLC. All rights reserved.'));
+      el('p', { className: 'mist', style: 'margin-top:28px;font-size:14px' }, 'Lamplight. © 2026 VCodeworks LLC. All rights reserved.'));
   }
 
   // ---- Kinwords -----------------------------------------------------------------------------------------------
