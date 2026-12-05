@@ -1,0 +1,610 @@
+<!doctype html>
+<!-- Kin. Copyright (c) 2026 VCodeworks LLC. All rights reserved. No licence is granted to copy, change or reuse this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1c2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Kin</title>
+<style>
+  :root {
+    --night: #0f1c2b; --dusk: #1b2f45; --paper: #f4eedd; --mist: #a9bccd; --lamp: #f1b84b; --rule: rgba(169,188,205,.22);
+    --k: min(calc((100vw - 24px - 18px - 28px) / 13), 44px); --r: min(46px, calc((100vw - 24px - 36px) / 7));
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--night); color: var(--paper); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 600px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
+  h1 { font: 400 30px/1.15 Georgia, "Times New Roman", serif; margin: 18px 0 4px; }
+  h2 { font: 400 21px/1.2 Georgia, "Times New Roman", serif; margin: 30px 0 4px; }
+  p { margin: 8px 0; }
+  .mist { color: var(--mist); }
+  .lamp { color: var(--lamp); }
+  a { color: var(--lamp); }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+
+  /* The mark: one game tile on top of another. */
+  .mark { display: flex; align-items: center; gap: 10px; font: 400 19px/1 Georgia, serif; color: var(--mist); }
+  .mark i { position: relative; width: 26px; height: 26px; border-radius: 5px; background: var(--paper); color: var(--night); font: 700 17px/26px Georgia, serif; text-align: center; font-style: normal; box-shadow: 5px -5px 0 -1px var(--lamp); }
+  .back { background: none; border: 0; color: var(--mist); font: inherit; padding: 10px 10px 10px 0; cursor: pointer; }
+
+  /* Home: a list of doors, not a wall of cards. */
+  .doors { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .doors li { border-bottom: 1px solid var(--rule); }
+  .door { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; width: 100%; padding: 16px 2px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .door b { font: 400 21px/1.25 Georgia, "Times New Roman", serif; }
+  .door span { grid-column: 1; color: var(--mist); font-size: 15px; line-height: 1.4; }
+  .door em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 600; font-size: 15px; color: var(--mist); white-space: nowrap; }
+  .door.lit em { color: var(--night); background: var(--lamp); border-radius: 999px; padding: 4px 11px; }
+  .door:active { background: rgba(255,255,255,.04); }
+  .door.still { cursor: default; } .door.still:active { background: none; }
+  .door.still em { font-weight: 400; }
+  .shot { max-width: 100%; max-height: 300px; border-radius: 10px; display: block; margin: 12px 0; }
+  .pair { display: flex; gap: 8px; }
+
+  button, a.button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 13px 17px; background: var(--dusk); color: var(--paper); cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+  button.main, a.button.main { background: var(--lamp); color: var(--night); }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .note { background: var(--dusk); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  .warn { border: 2px solid var(--lamp); }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  input[type=text], input[type=url], textarea { width: 100%; font: inherit; color: var(--paper); background: rgba(255,255,255,.06); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+  textarea { min-height: 170px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: rgba(169,188,205,.6); }
+  .count { font-size: 14px; color: var(--mist); text-align: right; margin: 4px 0 0; }
+  code { background: rgba(255,255,255,.08); padding: 2px 5px; border-radius: 4px; word-break: break-all; font-size: 15px; }
+  .foot { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 26px; }
+  .foot button { background: none; padding: 8px 0; color: var(--mist); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  ol.steps { padding-left: 22px; } ol.steps li { margin: 8px 0; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .pick button[aria-pressed=true] { background: var(--paper); color: var(--night); }
+
+  /* A puzzle as it will look on his TV: rows of blank tiles. */
+  .blanks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0; min-height: 34px; }
+  .blanks div { display: flex; gap: 3px; }
+  .blanks i { width: 22px; height: 30px; border-radius: 4px; background: var(--paper); color: var(--night); font: 700 17px/30px Georgia, serif; text-align: center; font-style: normal; }
+  .clue { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; margin: 8px 0; }
+  .clue input:first-child { text-transform: uppercase; font-family: Georgia, serif; letter-spacing: .06em; }
+  @media (max-width: 420px) { .clue { grid-template-columns: 1fr; gap: 4px; margin: 12px 0; } }
+
+  /* Kinwords. */
+  .scores { display: flex; gap: 18px; font-weight: 600; flex-wrap: wrap; }
+  .scores b { color: var(--lamp); font-size: 1.25em; }
+  .turn { font-weight: 600; color: var(--lamp); }
+  .grid { display: grid; grid-template-columns: 18px repeat(13, var(--k)); grid-auto-rows: var(--k); gap: 2px; margin: 12px -4px; touch-action: manipulation; }
+  .grid > :nth-child(-n + 14) { height: 18px; }
+  .label { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--mist); }
+  .sq, .tile { display: flex; align-items: center; justify-content: center; border-radius: 4px; position: relative; user-select: none; -webkit-user-select: none; }
+  .sq { background: rgba(255,255,255,.07); font-size: 9px; font-weight: 700; color: rgba(255,255,255,.75); }
+  .sq[data-b=d] { background: #2d5f86; } .sq[data-b=t] { background: #1d7a6a; } .sq[data-b=D] { background: #94602a; } .sq[data-b=T] { background: #983f52; } .sq[data-b="*"] { background: rgba(255,255,255,.16); font-size: 14px; }
+  .tile { background: var(--paper); color: var(--night); font: 600 calc(var(--k) * .62)/1 Georgia, serif; }
+  .tile sub { position: absolute; right: 2px; bottom: 1px; font: 700 calc(var(--k) * .24)/1 system-ui, sans-serif; }
+  .tile.last { box-shadow: 0 0 0 2px var(--lamp); }
+  .tile.mine { background: var(--lamp); }
+  .rack { display: flex; gap: 6px; min-height: 52px; }
+  .rack .tile { width: var(--r); height: var(--r); font-size: calc(var(--r) * .6); cursor: pointer; }
+  .rack .tile sub { font-size: 11px; }
+  .rack .tile.picked { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  .rack .tile.used { opacity: .25; }
+  @media (prefers-reduced-motion: no-preference) { .door, button { transition: background-color .12s; } }
+</style>
+</head>
+<body>
+<main id="app"><p class="mist">Kin needs JavaScript to run.</p></main>
+<script>
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) if (key.includes('-')) n.setAttribute(key, value); else n[key] = value;
+    n.append(...kids.filter((k) => k !== '' && k != null));
+    return n;
+  };
+
+  // ---- what this phone remembers -----------------------------------------------------------
+  // Everything is kept on this phone only. If the browser will not keep anything (some private modes), the app still
+  // works for as long as the page stays open.
+  const memory = {};
+  let keeps = true;
+  try { localStorage.setItem('kin.test', '1'); localStorage.removeItem('kin.test'); } catch { keeps = false; }
+  const recall = (key, fallback) => { try { const raw = keeps ? localStorage.getItem(key) : memory[key]; return raw == null ? fallback : JSON.parse(raw); } catch { return fallback; } };
+  const keep = (key, value) => { const raw = JSON.stringify(value); memory[key] = raw; if (keeps) try { localStorage.setItem(key, raw); } catch { keeps = false; } };
+
+  // ---- what arrives in a link ----------------------------------------------------------------
+  // A link from the TV carries its message after the #, where it is never sent to the web host. It is only ever read
+  // as data, checked field by field, and written to the page as text.
+  const ADDRESS = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,}$/;
+  const NUMBER = /^\+?[0-9][0-9() .-]{5,22}$/;
+  const name = (value) => (typeof value === 'string' ? value.replace(/[^\p{L}\p{N} .'’-]/gu, '').trim().slice(0, 40) : '');
+
+  function decode(fragment) {
+    try {
+      const raw = String(fragment).replace(/^[^#]*#/, '').replace(/-/g, '+').replace(/_/g, '/');
+      if (!raw) return null;
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))));
+    } catch { return null; }
+  }
+  function asInvitation(p) {
+    if (!p || p.kin !== 1 || typeof p.to !== 'string' || !ADDRESS.test(p.to)) return null;
+    const ft = typeof p.ft === 'string' && (ADDRESS.test(p.ft) || NUMBER.test(p.ft)) ? p.ft : '';
+    return { to: p.to, me: name(p.me), him: name(p.him), ft };
+  }
+  function asGame(p) {
+    const ok = p && p.v === 1 && /^[a-z0-9]{6,20}$/.test(p.id) && /^[a-f0-9]{16,64}$/.test(p.k) && Number.isInteger(p.n)
+      && typeof p.b === 'string' && /^[A-Za-z.]{169}$/.test(p.b) && typeof p.l === 'string' && /^[.dtDT*]{169}$/.test(p.l)
+      && typeof p.r === 'string' && /^[A-Z?]{0,7}$/.test(p.r) && Array.isArray(p.s) && p.s.length === 2 && p.s.every(Number.isInteger)
+      && ['you', 'him', 'over'].includes(p.t) && (p.to === undefined || p.to === '' || (typeof p.to === 'string' && ADDRESS.test(p.to)));
+    if (!ok) return null;
+    const val = {};
+    if (p.val && typeof p.val === 'object') for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (Number.isInteger(p.val[letter])) val[letter] = p.val[letter];
+    return { v: 1, id: p.id, k: p.k, n: p.n, b: p.b, l: p.l, r: p.r, s: p.s, t: p.t, w: ['you', 'him', 'tie'].includes(p.w) ? p.w : '', bag: Number.isInteger(p.bag) ? p.bag : 0,
+      last: typeof p.last === 'string' ? p.last.replace(/[^\p{L}\p{N} .,'’:-]/gu, '').slice(0, 120) : '', hi: Array.isArray(p.hi) ? p.hi.filter(Number.isInteger).slice(0, 13) : [], val, to: p.to || '' };
+  }
+
+  let config = recall('kin.config', null);           // { to, me, him, ft } from this person's own link
+  let games = recall('kin.games', {});               // id -> { g: the game as last seen, at, sent: the move number a move was sent for }
+  let offered = null;                                // a link that names a different TV address, waiting for a yes
+  const saveGames = () => {
+    const ids = Object.keys(games).sort((a, b) => games[b].at - games[a].at);
+    for (const id of ids.slice(8)) delete games[id];
+    keep('kin.games', games);
+  };
+  const called = () => recall('kin.called', '') || (config && config.him) || '';
+  const Him = () => called() || 'Him';
+  const him = () => called() || 'him';
+  const his = () => (called() ? `${called()}’s` : 'his');
+  const mailbox = (game) => (config && config.to) || (game && game.to) || '';
+
+  /** Take in whatever the address carries. Returns the screen to show for it, if it carried anything. */
+  function receive(fragment) {
+    const payload = decode(fragment);
+    const invitation = asInvitation(payload);
+    if (invitation) {
+      if (config && config.to !== invitation.to) { offered = invitation; return ['changed']; }
+      config = invitation; keep('kin.config', config);
+      return ['home'];
+    }
+    const game = asGame(payload);
+    if (game) {
+      const have = games[game.id];
+      if (!have || game.n >= have.g.n) games[game.id] = { g: game, at: Date.now(), sent: have && have.sent === game.n ? have.sent : null };
+      saveGames();
+      // Someone who only ever opens game links still gets the rest of the app, pointed at the mailbox their game came from.
+      if (!config && game.to) { config = { to: game.to, me: '', him: '', ft: '' }; keep('kin.config', config); }
+      return ['game', game.id];
+    }
+    return null;
+  }
+
+  // ---- getting about ----------------------------------------------------------------------------
+  let screen = ['home'];
+  let depth = 0;                                     // how many screens deep we are, so Back never leaves the app
+  const go = (...to) => { screen = to; depth++; try { history.pushState({ screen }, ''); } catch {} draw(); scrollTo(0, 0); };
+  const back = () => { if (depth > 0) return history.back(); screen = ['home']; try { history.replaceState({ screen }, ''); } catch {} draw(); };
+  addEventListener('popstate', (event) => { depth = Math.max(0, depth - 1); screen = (event.state && event.state.screen) || ['home']; draw(); });
+  addEventListener('hashchange', () => { const to = receive(location.hash); if (to) { tidyAddress(); go(...to); } });
+  /** Once a link has been read and kept, take it out of the address bar. */
+  function tidyAddress() { if (keeps) try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
+
+  const header = (title, canGoBack = true) => el('div', {},
+    canGoBack ? el('button', { className: 'back', onclick: back }, '‹ Back') : el('div', { className: 'mark' }, el('i', {}, 'K'), 'Kin'),
+    el('h1', {}, title));
+
+  // ---- sending: every message leaves from the person's own mail app -------------------------------
+  function copyButton(label, text) {
+    const button = el('button', {}, label);
+    button.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+      catch { prompt('Copy this:', text); }
+      setTimeout(() => (button.textContent = label), 1800);
+    };
+    return button;
+  }
+  /** Open the mail app with a message written, and leave a way to do it by hand if nothing opens. */
+  function sendMail(box, to, subject, body, exact) {
+    const href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    box.replaceChildren(
+      el('p', {}, el('b', {}, 'Now send it from your mail app.')),
+      el('p', { className: 'mist' }, `It goes to ${his()} TV at `, el('code', {}, to || 'the TV’s address'), '. Send it from the address the TV knows you by, or the TV will hold it back.'),
+      exact ? el('p', { className: 'mist' }, 'If your mail app did not open, write a new message to that address with this line in it: ', el('code', {}, exact)) : el('p', { className: 'mist' }, 'If your mail app did not open, copy your words into a new message to that address.'),
+      el('div', { className: 'row' }, el('a', { className: 'button main', href }, 'Open my mail app'), to ? copyButton('Copy the address', to) : '', copyButton(exact ? 'Copy the line' : 'Copy my words', exact || body)),
+    );
+    box.hidden = false;
+    location.href = href;
+  }
+
+  // ---- home ---------------------------------------------------------------------------------------
+  function door(title, about, action, state = '', lit = false) {
+    return el('li', {}, el('button', { className: 'door' + (lit ? ' lit' : ''), onclick: action }, el('b', {}, title), about ? el('span', {}, about) : '', state ? el('em', {}, state) : ''));
+  }
+  function home() {
+    if (!config) return welcome();
+    const list = el('ul', { className: 'doors' });
+    const mine = Object.values(games).sort((a, b) => b.at - a.at);
+    for (const { g, sent } of mine) {
+      const waiting = sent === g.n && g.t === 'you';
+      const state = g.t === 'over' ? 'Finished' : waiting ? 'Move sent' : g.t === 'you' ? 'Your turn' : `${his()} turn`;
+      const score = `You ${g.s[0]}, ${him()} ${g.s[1]}`;
+      list.append(door(`Word game with ${Him()}`, g.t === 'over' ? `${g.w === 'you' ? 'You won' : g.w === 'tie' ? 'A tie' : `${Him()} won`}. ${score}.` : waiting ? `${score}. The TV will send a new link when ${him()} has played.` : `${score}.`, () => go('game', g.id), state, g.t === 'you' && !waiting));
+    }
+    list.append(
+      door(`Write to ${Him()}`, `A note that ${his()} TV reads aloud to him.`, () => go('write')),
+      door('Send a photo', `He can look at it on the TV and keep it on his home screen.`, () => go('photo')),
+    );
+    if (config.ft) {
+      const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+      const place = config.ft.replace(/[^A-Za-z0-9@.+_-]/g, '');
+      list.append(el('li', {}, el('div', { className: 'door still' }, el('b', {}, `Call ${Him()}`), el('span', {}, apple ? 'FaceTime rings on his TV, and he answers by voice.' : `FaceTime needs an Apple device. His address is ${config.ft}.`),
+        apple ? el('em', { className: 'pair' }, el('a', { className: 'button main', href: `facetime://${place}` }, 'Video'), el('a', { className: 'button', href: `facetime-audio://${place}` }, 'Voice')) : '')));
+    }
+    list.append(door(`Make ${Him()} a puzzle`, 'A hidden phrase or a crossword of your own, for him to solve by voice.', () => go('puzzle')));
+    app.replaceChildren(
+      header(config.me ? `Hello, ${config.me}.` : 'Hello.', false),
+      el('p', { className: 'mist' }, `This is your side of ${his()} TV.`),
+      mine.length ? '' : el('p', { className: 'note' }, `No games yet. When ${him()} starts a word game with you, the TV sends you a link. Open it and the game appears here.`),
+      list,
+      el('div', { className: 'foot' }, standalone() ? '' : el('button', { onclick: () => go('install') }, 'Put this on my home screen'), el('button', { onclick: () => go('link') }, 'Open a link from the TV'), el('button', { onclick: () => go('settings') }, 'Settings')),
+    );
+  }
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  function welcome() {
+    app.replaceChildren(
+      header('Welcome.', false),
+      el('p', {}, 'This is the family’s side of a voice-controlled TV: word games, notes, photos and puzzles for the person who uses it.'),
+      el('p', { className: 'mist' }, 'It is set up by a link of your own, which the family member who looks after the TV sends you. Open that link on this phone, or paste it here.'),
+      linkBox(),
+    );
+  }
+  function linkBox() {
+    const field = el('input', { type: 'url', placeholder: 'Paste the link here', autocomplete: 'off', inputMode: 'url', 'aria-label': 'A link from the TV' });
+    const said = el('p', { className: 'mist' });
+    const open = () => { const to = receive(field.value.trim()); if (to) go(...to); else said.textContent = 'That is not a link from the TV. Copy the whole link, to its very end, and try again.'; };
+    const paste = el('button', {}, 'Paste');
+    paste.onclick = async () => { try { field.value = await navigator.clipboard.readText(); open(); } catch { field.focus(); } };
+    return el('div', {}, field, el('div', { className: 'row' }, el('button', { className: 'main', onclick: open }, 'Open it'), paste), said);
+  }
+  function link() {
+    app.replaceChildren(header('Open a link from the TV'),
+      el('p', { className: 'mist' }, `When it is your turn in a game, the TV sends you a link. Tapping it usually opens the game by itself. If it opened somewhere else, copy the link and paste it here.`), linkBox());
+  }
+
+  /** A link that would point this app at a different mailbox is never taken silently. */
+  function changed() {
+    if (!offered) return home();
+    const took = offered;
+    app.replaceChildren(header('A different TV address'),
+      el('div', { className: 'note warn' },
+        el('p', {}, 'This link would send everything you write from here to a different address:'),
+        el('p', {}, el('code', {}, took.to)),
+        el('p', { className: 'mist' }, 'You are set up to send to ', el('code', {}, config.to), '. Only change it if the family member who looks after the TV has told you its address changed. If you are not sure, keep the one you have.')),
+      el('div', { className: 'row' },
+        el('button', { className: 'main', onclick: () => { offered = null; go('home'); } }, 'Keep the one I have'),
+        el('button', { onclick: () => { config = took; offered = null; keep('kin.config', config); go('home'); } }, 'Change to the new address')));
+  }
+
+  // ---- a note ----------------------------------------------------------------------------------------
+  function write() {
+    const words = el('textarea', { maxLength: 1200, placeholder: `Dear ${Him()}…`, 'aria-label': 'Your note' });
+    words.value = recall('kin.draft', '');
+    const count = el('p', { className: 'count' });
+    const box = el('div', { className: 'note', hidden: true });
+    const send = el('button', { className: 'main' }, 'Open my mail app to send it');
+    const tally = () => { keep('kin.draft', words.value); count.textContent = `${words.value.length} of 1200`; send.disabled = !words.value.trim(); };
+    words.oninput = tally;
+    send.onclick = () => sendMail(box, mailbox(), config.me ? `A note from ${config.me}` : 'A note from the family', words.value.trim());
+    app.replaceChildren(header(`Write to ${Him()}`),
+      el('p', { className: 'mist' }, `The TV tells him a note has come and reads it aloud when he asks. Write it the way you would say it.`),
+      words, count, el('div', { className: 'row' }, send, el('button', { onclick: () => { words.value = ''; tally(); } }, 'Start again')), box);
+    tally();
+  }
+
+  // ---- a photo ---------------------------------------------------------------------------------------
+  function photo() {
+    const to = mailbox();
+    const pick = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    const said = el('p', { className: 'mist' });
+    const chosen = el('div', {});
+    const canShare = Boolean(navigator.canShare && navigator.share && (() => { try { return navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })());
+    pick.onchange = () => {
+      const file = pick.files && pick.files[0];
+      if (!file) return;
+      const share = el('button', { className: 'main' }, 'Share it to my mail app');
+      // Sharing has to start from a tap of its own, or the phone refuses it.
+      share.onclick = async () => {
+        try { await navigator.share({ files: [file], title: `A photo for ${Him()}` }); said.textContent = 'In your mail app, paste the TV’s address into “To” and send.'; }
+        catch { said.textContent = 'Nothing was shared.'; }
+      };
+      const picture = el('img', { className: 'shot', alt: 'The photo you chose' });
+      picture.src = URL.createObjectURL(file);
+      chosen.replaceChildren(picture, el('div', { className: 'row' }, share));
+      said.textContent = file.size > 9e6 ? 'This photo is very large. If your mail app offers to shrink it, say yes.' : '';
+    };
+    app.replaceChildren(header('Send a photo'),
+      el('p', { className: 'mist' }, `A photo goes to ${his()} TV as an ordinary email with the picture attached. He can ask to see it, and say “keep that picture” to put it on his home screen.`),
+      el('ol', { className: 'steps' },
+        el('li', {}, 'Copy the TV’s address: ', el('code', {}, to), el('div', { className: 'row' }, copyButton('Copy the address', to))),
+        canShare
+          ? el('li', {}, 'Choose a photo and share it to your mail app, then paste the address into “To”.', el('div', { className: 'row' }, el('button', { onclick: () => pick.click() }, 'Choose a photo')), chosen)
+          : el('li', {}, 'Open your photos, choose one, share it by email and paste the address into “To”.'),
+        el('li', {}, 'Send it from the address the TV knows you by. Up to six photos in one email.')),
+      pick, said);
+  }
+
+  // ---- a puzzle for him -------------------------------------------------------------------------------
+  const plain = (text, max) => text.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  function puzzle(kind = recall('kin.puzzleKind', 'phrase')) {
+    keep('kin.puzzleKind', kind);
+    const choose = el('div', { className: 'pick' },
+      el('button', { 'aria-pressed': String(kind === 'phrase'), onclick: () => { screen = ['puzzle', 'phrase']; puzzle('phrase'); } }, 'A hidden phrase'),
+      el('button', { 'aria-pressed': String(kind === 'crossword'), onclick: () => { screen = ['puzzle', 'crossword']; puzzle('crossword'); } }, 'A crossword'));
+    const box = el('div', { className: 'note', hidden: true });
+    const problem = el('p', { className: 'lamp' });
+    const send = el('button', { className: 'main' }, 'Open my mail app to send it');
+    const intro = `A puzzle for ${Him()}, made in the family app. Please leave the lines below as they are.`;
+    const parts = [header(`Make ${Him()} a puzzle`), el('p', { className: 'mist' }, `The TV tells him you have made him a puzzle, and he solves it by voice whenever he likes. You get a note when he has played it.`), choose];
+
+    if (kind === 'phrase') {
+      const saved = recall('kin.phrase', { answer: '', hint: '' });
+      const answer = el('input', { type: 'text', maxLength: 50, value: saved.answer, placeholder: 'Home is where the heart is', autocomplete: 'off', id: 'answer' });
+      const hint = el('input', { type: 'text', maxLength: 40, value: saved.hint, placeholder: 'What Grandma always said', autocomplete: 'off', id: 'hint' });
+      const blanks = el('div', { className: 'blanks', 'aria-hidden': 'true' });
+      const check = () => {
+        const phrase = answer.value.toUpperCase().replace(/[^A-Z0-9 '&-]/g, '').replace(/\s+/g, ' ').trim();
+        keep('kin.phrase', { answer: answer.value, hint: hint.value });
+        blanks.replaceChildren(...phrase.split(' ').filter(Boolean).map((word) => el('div', {}, ...[...word].map((ch) => el('i', {}, /[A-Z]/.test(ch) ? '' : ch)))));
+        const letters = phrase.replace(/[^A-Z]/g, '').length;
+        const wrong = !phrase ? ' ' : letters < 4 ? 'The phrase needs at least four letters.' : plain(hint.value, 40).length < 2 ? 'Add a hint of a few words, so he knows what kind of thing to look for.' : '';
+        problem.textContent = wrong.trim();
+        send.disabled = Boolean(wrong);
+        return { phrase, hint: plain(hint.value, 40) };
+      };
+      answer.oninput = hint.oninput = check;
+      send.onclick = () => { const made = check(); sendMail(box, mailbox(), `A puzzle for ${Him()}`, `${intro}\n\nKP1 PHRASE\nHINT: ${made.hint}\nANSWER: ${made.phrase}\n`); };
+      parts.push(
+        el('p', { className: 'mist' }, 'He sees rows of blank tiles and your hint, calls letters, and tries to say the whole phrase. A saying of the family’s, a place you went together, or the name of an old friend all work well.'),
+        el('label', { htmlFor: 'answer' }, 'The phrase to find'), answer,
+        el('label', { htmlFor: 'hint' }, 'Your hint, shown above the tiles'), hint,
+        el('p', { className: 'mist', style: 'margin-top:18px' }, 'How it starts on his TV:'), blanks, problem);
+      app.replaceChildren(...parts, el('div', { className: 'row' }, send), box);
+      check();
+      return;
+    }
+
+    const saved = recall('kin.crossword', { title: '', rows: [] });
+    const title = el('input', { type: 'text', maxLength: 40, value: saved.title, placeholder: 'Summers at the lake', autocomplete: 'off', id: 'title' });
+    const rows = el('div', {});
+    const addRow = (answer = '', clue = '') => {
+      if (rows.children.length >= 12) return;
+      const n = rows.children.length + 1;
+      rows.append(el('div', { className: 'clue' },
+        el('input', { type: 'text', maxLength: 13, value: answer, placeholder: 'ANSWER', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': `Answer ${n}`, oninput: () => check() }),
+        el('input', { type: 'text', maxLength: 60, value: clue, placeholder: 'Its clue', autocomplete: 'off', 'aria-label': `Clue ${n}`, oninput: () => check() })));
+    };
+    const more = el('button', { onclick: () => { addRow(); check(); } }, 'Add another word');
+    const check = () => {
+      const all = [...rows.children].map((row) => ({ answer: row.children[0].value.toUpperCase().replace(/[^A-Z]/g, ''), clue: plain(row.children[1].value, 60).replace(/=/g, '-'), typed: row.children[0].value.trim() }));
+      keep('kin.crossword', { title: title.value, rows: all.map((r) => [r.typed, r.clue]) });
+      const full = all.filter((r) => r.answer || r.clue);
+      const good = full.filter((r, i) => r.answer.length >= 3 && r.clue.length >= 3 && full.findIndex((o) => o.answer === r.answer) === i);
+      const wrong = plain(title.value, 40).length < 2 ? 'Give the crossword a title.'
+        : full.some((r) => /[^A-Za-z]/.test(r.typed)) ? 'Each answer is one word, letters only.'
+        : full.some((r) => r.answer.length < 3) ? 'Each answer needs at least three letters.'
+        : full.some((r) => r.clue.length < 3) ? 'Every answer needs a clue.'
+        : good.length !== full.length ? 'Two answers are the same.'
+        : good.length < 5 ? `Write at least five words. ${good.length ? `${5 - good.length} to go.` : ''}` : '';
+      problem.textContent = wrong;
+      send.disabled = Boolean(wrong);
+      more.disabled = rows.children.length >= 12;
+      return { title: plain(title.value, 40), entries: good };
+    };
+    title.oninput = check;
+    for (const [answer, clue] of saved.rows.length ? saved.rows : []) addRow(answer, clue);
+    while (rows.children.length < 6) addRow();
+    send.onclick = () => { const made = check(); sendMail(box, mailbox(), `A puzzle for ${Him()}`, `${intro}\n\nKP1 CROSSWORD\nTITLE: ${made.title}\n${made.entries.map((e) => `${e.answer} = ${e.clue}`).join('\n')}\n`); };
+    parts.push(
+      el('p', { className: 'mist' }, 'Write five to twelve answers with a clue for each: people, places and things the two of you know. The TV fits them into a grid, so choose words that share letters. He picks a clue by its number and says the answer.'),
+      el('label', { htmlFor: 'title' }, 'Its title'), title,
+      el('label', {}, 'Answers and clues'), rows, el('div', { className: 'row' }, more), problem);
+    app.replaceChildren(...parts, el('div', { className: 'row' }, send), box);
+    check();
+  }
+
+  // ---- putting it on the home screen --------------------------------------------------------------------
+  // An iPhone gives its home-screen copy a separate memory, so that copy has to start from an address that carries
+  // this person's set-up: the manifest in the page names no starting address, and the phone uses the one showing.
+  // Everywhere else the copy shares this browser's memory, and gets a manifest that names a plain starting address,
+  // which those browsers ask for before they will offer to install.
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!iphone) { const manifest = document.querySelector('link[rel=manifest]'); if (manifest) manifest.href = 'manifest-app.webmanifest'; }
+  let installer = null;
+  addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); installer = event; if (screen[0] === 'install') draw(); });
+  function install() {
+    // The home-screen copy starts from this address, so it carries this person's own set-up with it.
+    if (config) try { history.replaceState(history.state, '', `#${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ kin: 1, ...config })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`); } catch {}
+    const apple = iphone;
+    const steps = apple
+      ? ['Open this page in Safari, if you are not there already.', 'Tap the Share button: the square with an arrow pointing up.', 'Scroll down and choose “Add to Home Screen”, then “Add”.']
+      : ['Open your browser’s menu: the three dots at the top.', 'Choose “Install app” or “Add to Home screen”.'];
+    app.replaceChildren(header('Put this on my home screen'),
+      el('p', { className: 'mist' }, `Kin can sit on your home screen like any app, with your set-up for ${his()} TV already in it.`),
+      installer ? el('div', { className: 'row' }, el('button', { className: 'main', onclick: async () => { installer.prompt(); installer = null; } }, 'Install Kin')) : '',
+      el('ol', { className: 'steps' }, ...steps.map((s) => el('li', {}, s))),
+      el('p', { className: 'mist' }, apple ? 'On an iPhone, a link in an email still opens in Safari. Your games work there just the same. To see one in the home-screen app, copy the link and use “Open a link from the TV”.' : ''),
+      el('p', { className: 'mist' }, 'If the app opens without your set-up, open the link the family sent you once more, or paste it in.'));
+  }
+
+  // ---- settings ---------------------------------------------------------------------------------------------
+  function settings() {
+    const call = el('input', { type: 'text', maxLength: 30, value: called(), id: 'called', autocomplete: 'off' });
+    call.oninput = () => keep('kin.called', name(call.value));
+    const forget = el('button', {}, 'Forget everything on this phone');
+    forget.onclick = () => {
+      if (!confirm('Forget your set-up and your games on this phone? You would need your link from the family again.')) return;
+      try { for (const key of Object.keys(localStorage)) if (key.startsWith('kin.')) localStorage.removeItem(key); } catch {}
+      for (const key of Object.keys(memory)) delete memory[key];
+      config = null; games = {}; go('home');
+    };
+    app.replaceChildren(header('Settings'),
+      el('label', { htmlFor: 'called' }, 'What do you call him?'), call,
+      el('p', { className: 'mist' }, 'Grandpa, Dad, Pop: the app uses it on your phone only.'),
+      el('h2', {}, 'Where your messages go'),
+      el('p', { className: 'mist' }, 'To the TV’s own mailbox: ', el('code', {}, config ? config.to : 'not set up'), '. This app sends nothing by itself and talks to no server. It writes an email, and you send it from your own mail app. What it remembers stays on this phone.'),
+      keeps ? '' : el('p', { className: 'note' }, 'This browser is not keeping anything between visits, so open your link from the family each time, or use a normal (not private) window.'),
+      el('div', { className: 'row' }, forget),
+      el('p', { className: 'mist', style: 'margin-top:28px;font-size:14px' }, 'Kin. © 2026 VCodeworks LLC. All rights reserved.'));
+  }
+
+  // ---- Kinwords -----------------------------------------------------------------------------------------------
+  function play(id) {
+    const held = games[id];
+    if (!held) return home();
+    const game = held.g;
+    const N = 13;
+    const value = (letter) => game.val[letter] || 0;
+    const rack = game.r.split('').map((letter, i) => ({ id: i, letter, at: -1, as: '' }));
+    let picked = -1;
+    const mine = () => rack.filter((t) => t.at !== -1);
+    const letterAt = (i) => { const t = mine().find((m) => m.at === i); return t ? (t.letter === '?' ? t.as.toLowerCase() : t.letter) : (game.b[i] === '.' ? '' : game.b[i]); };
+    const box = el('div', { className: 'note', hidden: true });
+
+    /** The move as one line for the TV, or a sentence saying what is wrong with the placement. */
+    function describe() {
+      const placed = mine();
+      if (!placed.length) return { error: 'Place at least one tile.' };
+      const rows = new Set(placed.map((t) => Math.floor(t.at / N))), cols = new Set(placed.map((t) => t.at % N));
+      if (rows.size > 1 && cols.size > 1) return { error: 'Your tiles must all be in one row or one column.' };
+      const read = (index, across) => {
+        const step = across ? 1 : N;
+        const inLine = (a, b) => (across ? Math.floor(a / N) === Math.floor(b / N) : true);
+        let start = index;
+        while (start - step >= 0 && inLine(start - step, index) && letterAt(start - step)) start -= step;
+        let word = '', count = 0;
+        for (let i = start; i < N * N && inLine(i, index) && letterAt(i); i += step) { word += letterAt(i); if (placed.some((t) => t.at === i)) count++; }
+        return { start, word, count };
+      };
+      let across = rows.size === 1;
+      if (placed.length === 1) across = read(placed[0].at, true).word.length >= read(placed[0].at, false).word.length;
+      const line = read(placed[0].at, across);
+      if (line.count !== placed.length) return { error: 'Your tiles must make one unbroken word, with no gaps.' };
+      if (line.word.length < 2) return { error: 'A word needs at least two letters.' };
+      const square = String.fromCharCode(65 + (line.start % N)) + (Math.floor(line.start / N) + 1);
+      return { line: `PLAY ${square} ${across ? 'A' : 'D'} ${line.word}`, word: line.word.toUpperCase() };
+    }
+
+    function send(what) {
+      const line = `KW1 ${game.id} ${game.n} ${game.k} ${what}`;
+      held.sent = game.n; saveGames();
+      sendMail(box, mailbox(game), 'Kinwords move', `My move in Kinwords. Please leave the next line exactly as it is.\n\n${line}\n`, line);
+      board();
+    }
+
+    function board() {
+      const grid = el('div', { className: 'grid' }, el('div'));
+      for (let c = 0; c < N; c++) grid.append(el('div', { className: 'label' }, String.fromCharCode(65 + c)));
+      for (let r = 0; r < N; r++) {
+        grid.append(el('div', { className: 'label' }, String(r + 1)));
+        for (let c = 0; c < N; c++) {
+          const i = r * N + c;
+          const there = game.b[i];
+          const own = mine().find((t) => t.at === i);
+          let cell;
+          if (there !== '.') {
+            const blank = there !== there.toUpperCase();
+            cell = el('div', { className: 'tile' + (game.hi.includes(i) ? ' last' : '') }, there.toUpperCase());
+            if (!blank && value(there)) cell.append(el('sub', {}, String(value(there))));
+          } else if (own) {
+            cell = el('div', { className: 'tile mine' }, own.letter === '?' ? own.as : own.letter);
+            if (own.letter !== '?' && value(own.letter)) cell.append(el('sub', {}, String(value(own.letter))));
+            cell.onclick = () => { own.at = -1; own.as = ''; board(); };
+          } else {
+            const bonus = game.l[i];
+            cell = el('div', { className: 'sq' }, { d: '2L', t: '3L', D: '2W', T: '3W', '*': '★' }[bonus] || '');
+            if (bonus !== '.') cell.dataset.b = bonus;
+            cell.onclick = () => {
+              const tile = rack.find((t) => t.id === picked && t.at === -1);
+              if (!tile || game.t !== 'you') return;
+              if (tile.letter === '?') {
+                const as = (prompt('Which letter should the blank be?') || '').trim().toUpperCase();
+                if (!/^[A-Z]$/.test(as)) return;
+                tile.as = as;
+              }
+              tile.at = i; picked = -1; board();
+            };
+          }
+          grid.append(cell);
+        }
+      }
+      const tiles = el('div', { className: 'rack' });
+      for (const t of rack) {
+        const tile = el('div', { className: 'tile' + (t.id === picked ? ' picked' : '') + (t.at !== -1 ? ' used' : '') }, t.letter === '?' ? '' : t.letter);
+        if (t.letter !== '?' && value(t.letter)) tile.append(el('sub', {}, String(value(t.letter))));
+        tile.onclick = () => { if (t.at === -1) { picked = picked === t.id ? -1 : t.id; board(); } };
+        tiles.append(tile);
+      }
+      const yourTurn = game.t === 'you';
+      const state = describe();
+      const status = game.t === 'over' ? (game.w === 'tie' ? 'The game is over: a tie.' : game.w === 'you' ? 'The game is over. You won.' : `The game is over. ${Him()} won.`)
+        : yourTurn ? (held.sent === game.n ? 'You have sent a move for this turn. The TV sends a new link when it has been played.' : 'It is your turn.') : `It is ${his()} turn. This is how the board stands.`;
+      const playIt = el('button', { className: 'main', disabled: !yourTurn || Boolean(state.error) }, state.word ? `Send my move: ${state.word}` : 'Send my move');
+      playIt.onclick = () => send(state.line);
+      const clear = el('button', { disabled: !mine().length }, 'Take my tiles back');
+      clear.onclick = () => { for (const t of rack) { t.at = -1; t.as = ''; } picked = -1; board(); };
+      const pass = el('button', { disabled: !yourTurn }, 'Pass');
+      pass.onclick = () => { if (confirm('Pass your turn without playing?')) send('PASS'); };
+      const swap = el('button', { disabled: !yourTurn || game.bag < 7 }, 'Swap tiles');
+      swap.onclick = () => {
+        const which = (prompt('Which of your tiles do you want to swap? Type their letters (? for a blank).') || '').toUpperCase().replace(/[^A-Z?]/g, '');
+        const left = game.r.split('');
+        const all = which.split('').every((l) => { const at = left.indexOf(l); if (at === -1) return false; left.splice(at, 1); return true; });
+        if (which && all) send(`SWAP ${which}`); else if (which) alert('Those are not all among your tiles.');
+      };
+      const resign = el('button', { disabled: game.t === 'over' }, 'Resign');
+      resign.onclick = () => { if (confirm('Give up this game?')) send('RESIGN'); };
+      app.replaceChildren(
+        header(`Word game with ${Him()}`),
+        el('div', { className: 'scores' }, el('span', {}, 'You ', el('b', {}, String(game.s[0]))), el('span', {}, `${Him()} `, el('b', {}, String(game.s[1]))), el('span', { className: 'mist' }, `${game.bag} tiles in the bag`)),
+        el('p', { className: 'turn' }, status),
+        game.last ? el('p', { className: 'mist' }, `${game.last}.`) : '',
+        grid,
+        el('p', { className: 'mist' }, yourTurn ? 'Your tiles. Tap one, then a square. Tap a placed tile to take it back.' : 'Your tiles.'),
+        tiles,
+        yourTurn && mine().length && state.error ? el('p', { className: 'note' }, state.error) : '',
+        el('div', { className: 'row' }, playIt, clear),
+        el('div', { className: 'row' }, swap, pass, resign),
+        box,
+        el('details', {}, el('summary', { className: 'mist' }, 'How this works'),
+          el('p', { className: 'mist' }, `The TV is the referee: it holds the tile bag, checks every word and keeps the score. This page shows you the board and your tiles, which travel in the link, and writes your move as a message for you to send. Lay your tiles in one row or one column so they make a word with what is already there. A blank can stand for any letter. The TV replies with a new link when it is your turn again, or tells you why a word could not be played.`)),
+      );
+    }
+    board();
+  }
+
+  // ---- drawing ----------------------------------------------------------------------------------------------------
+  const screens = { home, link, changed, write, photo, puzzle: () => puzzle(screen[1]), install, settings, game: () => play(screen[1]) };
+  function draw() {
+    if (!config && !['home', 'game', 'link'].includes(screen[0])) screen = ['home'];
+    (screens[screen[0]] || home)();
+  }
+
+  const first = receive(location.hash);
+  if (first) { screen = first; tidyAddress(); }
+  try { history.replaceState({ screen }, ''); } catch {}
+  draw();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
